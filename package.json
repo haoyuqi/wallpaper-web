@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "vue": "3.5.44",
-    "vue-i18n": "11.4.16",
+    "vue-i18n": "11.4.25",
     "vue-router": "5.4.0"
   },
   "devDependencies": {
@@ -35,7 +35,7 @@
   "overrides": {
     "editorconfig": "^4.0.1",
     "glob": "^14.0.6",
-    "minimatch": "^11.0.9",
+    "minimatch": "^11.0.10",
     "vite": "$vite",
     "ws": "^8.23.1"
   },
