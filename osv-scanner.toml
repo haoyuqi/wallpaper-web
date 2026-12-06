@@ -1,7 +1,9 @@
-# Advisories reported by OSV-Scanner when this file was introduced. Each entry
-# expires automatically; re-review before that date.
+# Advisories that OSV-Scanner reports but that cannot be resolved by a
+# dependency upgrade. Keep every entry narrow, give it a reason, and set
+# effectiveUntil for the next review. OSV-Scanner fails the audit when an
+# entry no longer matches a reported advisory, so remove stale entries.
 
 [[IgnoredVulns]]
-id = "GHSA-fc5q-39xc-vjpf"
-effectiveUntil = 2026-12-18
-reason = "picomatch 4.0.7 is the newest release and the advisory lists no patched version. It is loaded by vue-router's build-time plugin entry and by the type and test toolchain; the browser bundle contains no picomatch code, and no glob pattern comes from user input."
+id = "GHSA-mp7h-j8pr-w35w"
+effectiveUntil = 2027-01-15
+reason = "OSV models the vue-i18n v7/v8 range as introduced in 7.0.0 with no end, so it also matches fixed 11.x releases. vue-i18n 11.4.25 contains the v11 fix from 11.4.14, and this app only uses static, validated en and zh-CN locales and never passes an untrusted locale or message object."
