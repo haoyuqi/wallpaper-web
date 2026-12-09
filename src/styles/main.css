@@ -42,6 +42,7 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 summary:focus-visible {
   outline: var(--focus-width) solid var(--color-accent);
   outline-offset: 4px;
@@ -106,17 +107,58 @@ button {
   margin: 0 var(--page);
   min-height: 72px;
 }
+/* Masthead rail: a hairline ties the language control to the wordmark, echoing
+   the wordmark's own separator. The native select stays untouched for
+   accessibility and renders as a quiet text control with a custom chevron. */
+.language-select {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.language-select::before {
+  content: "";
+  width: 1px;
+  height: 15px;
+  background: var(--color-line);
+}
 .language-select select {
   min-height: var(--tap-size);
-  max-width: 128px;
-  padding: 8px;
-  border: 1px solid var(--color-line);
-  border-radius: 4px;
-  background: var(--color-surface);
-  color: var(--color-text);
+  padding: 0 21px 0 0;
+  border: 0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23706b60' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+  background-size: 10px 6px;
+  color: var(--color-muted);
   font: inherit;
   font-size: var(--font-control);
+  appearance: none;
   cursor: pointer;
+  transition: color var(--motion-fast) ease-out;
+}
+.language-select select:hover {
+  color: var(--color-text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23755f41' stroke-width='1.4'/%3E%3C/svg%3E");
+}
+.language-select select:focus-visible {
+  outline: none;
+  color: var(--color-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23755f41' stroke-width='1.4'/%3E%3C/svg%3E");
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+/* A select keeps :focus-visible after a pointer click; mirror the hover state so
+   the accent underline only signals keyboard focus. */
+.language-select.is-pointer-focus select:focus-visible {
+  color: var(--color-text);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23755f41' stroke-width='1.4'/%3E%3C/svg%3E");
+  text-decoration: none;
+}
+.language-select option {
+  color: var(--color-text);
+  background: var(--color-surface);
 }
 .wordmark {
   display: flex;
