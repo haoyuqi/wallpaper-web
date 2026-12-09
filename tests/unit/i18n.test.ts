@@ -152,6 +152,22 @@ describe("translated presentation", () => {
     wrapper.unmount();
   });
 
+  it("reserves the focus underline for keyboard interaction", async () => {
+    const i18n = createAppI18n();
+    config.global.plugins = [i18n];
+    const wrapper = mount(LanguageSelect);
+    const label = wrapper.get("label");
+    expect(label.classes()).not.toContain("is-pointer-focus");
+    await label.trigger("pointerdown");
+    expect(label.classes()).toContain("is-pointer-focus");
+    await label.trigger("keydown");
+    expect(label.classes()).not.toContain("is-pointer-focus");
+    await label.trigger("pointerdown");
+    await wrapper.get("select").trigger("blur");
+    expect(label.classes()).not.toContain("is-pointer-focus");
+    wrapper.unmount();
+  });
+
   it("uses English singular/plural messages and falls back to English for missing translations", () => {
     const i18n = createAppI18n();
     const { global } = i18n;
