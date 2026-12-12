@@ -37,10 +37,11 @@ The development server listens on `http://127.0.0.1:5174/`. It proxies `/api` to
 
 ## Environment variables
 
-| Variable            | Scope                   | Purpose                                                                                                                         |
-| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `API_PROXY_TARGET`  | Development server only | Upstream origin for the `/api` proxy. Never enters the browser bundle.                                                          |
-| `VITE_API_BASE_URL` | Build time              | Public API origin used by the browser. Leave empty to call `/api` on the same origin. Never put secrets in a `VITE_*` variable. |
+| Variable            | Scope                   | Purpose                                                                                                                                                                                                                                                                                                                                     |
+| ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_PROXY_TARGET`  | Development server only | Upstream origin for the `/api` proxy. Never enters the browser bundle.                                                                                                                                                                                                                                                                      |
+| `ASSET_URL`         | Build time              | Optional HTTPS asset prefix, e.g. `https://static.example.org/wallpaper`. Set via the environment, the public Actions variable for releases, or Docker `--build-arg ASSET_URL=...`. Serve matching `dist/assets/` and `dist/fonts/` under that prefix with CORS before enabling. Rebuild to change it. Routes and API URLs are independent. |
+| `VITE_API_BASE_URL` | Build time              | Public API origin used by the browser. Leave empty to call `/api` on the same origin. Never put secrets in a `VITE_*` variable.                                                                                                                                                                                                             |
 
 ## Scripts
 
