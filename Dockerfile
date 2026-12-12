@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm install --global npm@11.20.0 --no-audit --no-fund \
     && npm ci --no-audit --no-fund
 COPY . .
+ARG ASSET_URL
 RUN npm run build
 
 FROM nginx:1.31.5-alpine AS production

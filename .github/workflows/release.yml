@@ -120,6 +120,7 @@ jobs:
         if: steps.existing.outputs.exists == 'false'
         with:
           context: .
+          build-args: ASSET_URL=${{ vars.ASSET_URL }}
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |

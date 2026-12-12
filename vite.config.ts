@@ -50,19 +50,22 @@ function fontAssetVersioning(root: string, isBuild: boolean): Plugin {
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);
     },
-    transformIndexHtml(html) {
-      if (!html.includes(FONT_CSS_LINK)) {
-        throw new Error(`index.html must contain ${FONT_CSS_LINK}`);
-      }
-      const sourceCss = readFileSync(resolve(root, "public/fonts/wenkai.css"), "utf8");
-      fontCss = isBuild ? minifyFontCss(sourceCss) : sourceCss;
-      const cssHash = fileHash(fontCss);
-      const primaryChunkHash = fileHash(
-        readFileSync(resolve(root, "public/fonts/wenkai-000.woff2")),
-      );
-      const preload = `<link rel="preload" href="/fonts/wenkai-000.woff2?v=${primaryChunkHash}" as="font" type="font/woff2" crossorigin />`;
-      const stylesheet = `<link rel="stylesheet" href="/fonts/wenkai.css?v=${cssHash}" />`;
-      return html.replace(FONT_CSS_LINK, `${preload}\n    ${stylesheet}`);
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        if (!html.includes(FONT_CSS_LINK)) {
+          throw new Error(`index.html must contain ${FONT_CSS_LINK}`);
+        }
+        const sourceCss = readFileSync(resolve(root, "public/fonts/wenkai.css"), "utf8");
+        fontCss = isBuild ? minifyFontCss(sourceCss) : sourceCss;
+        const cssHash = fileHash(fontCss);
+        const primaryChunkHash = fileHash(
+          readFileSync(resolve(root, "public/fonts/wenkai-000.woff2")),
+        );
+        const preload = `<link rel="preload" href="/fonts/wenkai-000.woff2?v=${primaryChunkHash}" as="font" type="font/woff2" crossorigin />`;
+        const stylesheet = `<link rel="stylesheet" href="/fonts/wenkai.css?v=${cssHash}" />`;
+        return html.replace(FONT_CSS_LINK, `${preload}\n    ${stylesheet}`);
+      },
     },
     closeBundle() {
       if (!isBuild) return;
@@ -77,10 +80,10 @@ function fontAssetVersioning(root: string, isBuild: boolean): Plugin {
 }
 
 export default defineConfig(({ command, mode }) => {
-  // Only the dev proxy target is read here; VITE_* values are handled by Vite itself.
-  const env = loadEnv(mode, process.cwd(), "API_");
+  const env = loadEnv(mode, process.cwd(), ["API_", "ASSET_URL"]);
   const isBuild = command === "build";
   return {
+    base: isBuild && env.ASSET_URL ? env.ASSET_URL : "/",
     plugins: [vue(), fontAssetVersioning(process.cwd(), isBuild)],
     define: isBuild
       ? {
