@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 image=${1:?pass the locally built image name}
 work=$(mktemp -d)
@@ -10,11 +10,15 @@ network="$web"
 api="$web-api"
 
 cleanup() {
+  if [[ $1 != 0 ]]; then
+    docker logs --tail 40 "$web" >&2 || true
+  fi
   docker rm -f "$web" "$api" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
-trap cleanup EXIT
+trap 'cleanup "$?"' EXIT
+trap 'printf "Smoke check failed on line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
 docker network create "$network" >/dev/null
 # Use the image's own Nginx as a local test upstream on two ports.
