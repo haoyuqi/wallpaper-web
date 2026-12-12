@@ -9,10 +9,6 @@ web="wallpaper-web-smoke-${work##*/}"
 network="$web"
 api="$web-api"
 
-docker() {
-  "${SMOKE_DOCKER:-docker}" "$@"
-}
-
 cleanup() {
   docker rm -f "$web" "$api" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
@@ -58,6 +54,13 @@ for spec in 8101:upstream-a 8102:upstream-b; do
   asset=$(grep -oE '/assets/[^" ]+\.js' "$work/index.html" | head -1)
   [[ -n $asset ]] || { echo 'No compiled JavaScript asset in index.html' >&2; exit 1; }
   curl -fsS "$base$asset" -o "$work/plain.body"
+
+  curl -fsS "$base/fonts/wenkai-000.woff2" -o /dev/null
+  curl -fsS "$base/fonts/wenkai.css" -o "$work/font.css"
+  curl -fsS --compressed -D "$work/font.headers" -H 'Accept-Encoding: br' \
+    "$base/fonts/wenkai.css" -o "$work/font.decoded.css"
+  tr -d '\r' < "$work/font.headers" | grep -iqx 'Content-Type: text/css'
+  cmp "$work/font.css" "$work/font.decoded.css"
 
   check_encoding() {
     local accept=$1 expected_encoding=$2
