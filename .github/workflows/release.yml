@@ -120,7 +120,10 @@ jobs:
         if: steps.existing.outputs.exists == 'false'
         with:
           context: .
-          build-args: ASSET_URL=${{ vars.ASSET_URL }}
+          build-args: |
+            ASSET_URL=${{ vars.ASSET_URL }}
+            ASSET_PRECONNECT=${{ vars.ASSET_PRECONNECT || 'true' }}
+            ASSET_BROTLI=${{ vars.ASSET_BROTLI || 'true' }}
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |

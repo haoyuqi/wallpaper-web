@@ -3,53 +3,109 @@ set -euo pipefail
 
 image=${1:?pass the locally built image name}
 work=$(mktemp -d)
-port_a=19101
-port_b=19102
-web_port=19180
+expected_br=${2-br}
+# Use an isolated Docker network so this also works with rootless Docker.
+web="wallpaper-web-smoke-${work##*/}"
+network="$web"
+api="$web-api"
+
+docker() {
+  "${SMOKE_DOCKER:-docker}" "$@"
+}
 
 cleanup() {
-  docker rm -f wallpaper-web-smoke >/dev/null 2>&1 || true
-  if [[ -n ${server_a:-} ]]; then kill "$server_a" 2>/dev/null || true; fi
-  if [[ -n ${server_b:-} ]]; then kill "$server_b" 2>/dev/null || true; fi
+  docker rm -f "$web" "$api" >/dev/null 2>&1 || true
+  docker network rm "$network" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
 
-mkdir -p "$work/a/api/v1" "$work/b/api/v1"
-printf 'upstream-a\n' > "$work/a/api/v1/wallpapers"
-printf 'upstream-b\n' > "$work/b/api/v1/wallpapers"
-python3 -m http.server "$port_a" --bind 0.0.0.0 --directory "$work/a" > "$work/a.log" 2>&1 &
-server_a=$!
-python3 -m http.server "$port_b" --bind 0.0.0.0 --directory "$work/b" > "$work/b.log" 2>&1 &
-server_b=$!
+docker network create "$network" >/dev/null
+# Use the image's own Nginx as a local test upstream on two ports.
+docker run -d --rm --name "$api" --network "$network" --entrypoint sh "$image" -c '
+  cat > /tmp/smoke-api.conf <<EOF
+events {}
+http {
+    server { listen 8101; return 200 "upstream-a"; }
+    server { listen 8102; return 200 "upstream-b"; }
+}
+EOF
+  exec nginx -c /tmp/smoke-api.conf -g "daemon off;"
+' >/dev/null
 
-for spec in "$port_a:upstream-a" "$port_b:upstream-b"; do
+for spec in 8101:upstream-a 8102:upstream-b; do
   port=${spec%%:*}
   expected=${spec#*:}
-  docker run -d --rm --name wallpaper-web-smoke \
-    --add-host=host.docker.internal:host-gateway \
-    -e "API_UPSTREAM=http://host.docker.internal:$port" \
-    -p "127.0.0.1:$web_port:8080" "$image" >/dev/null
+  docker run -d --rm --name "$web" --network "$network" \
+    -e "API_UPSTREAM=http://$api:$port" \
+    -p "127.0.0.1::8080" "$image" >/dev/null
 
+  web_port=$(docker port "$web" 8080/tcp)
+  base="http://$web_port"
   ready=false
   for _ in {1..30}; do
-    if curl -fsS "http://127.0.0.1:$web_port/healthz" > /dev/null 2>&1; then
+    if curl -fsS "$base/healthz" > /dev/null 2>&1; then
       ready=true
       break
     fi
     sleep 1
   done
-  [[ $ready == true ]] || { docker logs wallpaper-web-smoke; exit 1; }
+  [[ $ready == true ]] || { docker logs "$web"; exit 1; }
 
-  curl -fsS "http://127.0.0.1:$web_port/" -o "$work/index.html"
-  curl -fsS "http://127.0.0.1:$web_port/deep/route" -o "$work/deep.html"
+  curl -fsS "$base/" -o "$work/index.html"
+  curl -fsS "$base/deep/route" -o "$work/deep.html"
   cmp "$work/index.html" "$work/deep.html"
   asset=$(grep -oE '/assets/[^" ]+\.js' "$work/index.html" | head -1)
   [[ -n $asset ]] || { echo 'No compiled JavaScript asset in index.html' >&2; exit 1; }
-  curl -fsS "http://127.0.0.1:$web_port$asset" -o /dev/null
-  actual=$(curl -fsS "http://127.0.0.1:$web_port/api/v1/wallpapers?date=2026-10-01")
+  curl -fsS "$base$asset" -o "$work/plain.body"
+
+  check_encoding() {
+    local accept=$1 expected_encoding=$2
+    curl -fsS --compressed -D "$work/headers" -H "Accept-Encoding: $accept" \
+      "$base$asset" -o "$work/decoded.body"
+    tr -d '\r' < "$work/headers" > "$work/headers.lf"
+    grep -Eiq '^Content-Type: (application|text)/javascript$' "$work/headers.lf"
+    grep -iqx 'Vary: Accept-Encoding' "$work/headers.lf"
+    grep -iqx 'Cache-Control: public, max-age=31536000, immutable' "$work/headers.lf"
+    local actual_encoding
+    actual_encoding=$(awk 'tolower($1) == "content-encoding:" { print $2 }' "$work/headers.lf")
+    if [[ $actual_encoding != "$expected_encoding" ]]; then
+      echo "Accept-Encoding: $accept gave '${actual_encoding}', expected '${expected_encoding}'" >&2
+      return 1
+    fi
+    cmp "$work/plain.body" "$work/decoded.body"
+  }
+
+  if [[ -z $expected_br ]]; then
+    [[ -z $(docker exec "$web" find /usr/share/nginx/html -name '*.br') ]]
+  fi
+  check_encoding br "$expected_br"
+  check_encoding 'br, gzip' "${expected_br:-gzip}"
+  check_encoding 'gzip, br;q=1.0' "${expected_br:-gzip}"
+  check_encoding 'br;q=0.1' "$expected_br"
+  check_encoding 'br;q=0, gzip' gzip
+  check_encoding 'gzip, br;q=0.000' gzip
+  check_encoding 'br;q=0, gzip;q=0' ''
+  check_encoding identity ''
+
+  status=$(curl -sS -D "$work/missing.headers" -H 'Accept-Encoding: br' \
+    -o /dev/null -w '%{http_code}' "$base/assets/missing.js")
+  [[ $status == 404 ]]
+  if grep -iq '^Content-Encoding:' "$work/missing.headers"; then
+    echo 'Missing asset response incorrectly has Content-Encoding' >&2
+    exit 1
+  fi
+
+  # Simulate one missing sidecar in the disposable container.
+  if [[ $expected_br == br ]]; then
+    docker exec "$web" mv "/usr/share/nginx/html$asset.br" "/usr/share/nginx/html$asset.br.smoke"
+    check_encoding br ''
+    check_encoding 'br, gzip' gzip
+  fi
+
+  actual=$(curl -fsS "$base/api/v1/wallpapers?date=2026-10-01")
   [[ $actual == "$expected" ]] || { echo "Expected $expected, received $actual" >&2; exit 1; }
-  docker rm -f wallpaper-web-smoke > /dev/null
+  docker rm -f "$web" > /dev/null
 done
 
-echo 'Frontend image, SPA fallback, assets and deployment-time API switching passed.'
+echo 'Frontend image, SPA fallback, Brotli/gzip negotiation, assets and API switching passed.'

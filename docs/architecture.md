@@ -76,14 +76,15 @@ no session state, token storage or authentication guards. Backend authentication
 and CORS settings are external deployment concerns; they are not defined or
 verified by this frontend repository.
 
-The production image compiles a same-origin browser bundle, serves static files
-with Nginx, and proxies `/api/` to the operator-provided `API_UPSTREAM` origin.
-Nginx enables `gzip_static` and serves the build-generated `.gz` copies of text
-assets of at least 1 KiB (compiled JavaScript, CSS and any larger HTML), while
-API responses stay uncompressed.
-This variable is substituted in the container at startup, never embedded in
-the browser bundle. The Nginx fallback serves `index.html` on SPA routes;
-`/healthz` checks only Nginx, not the API. The combined Compose configuration
+The production image serves static files with Nginx and proxies `/api/` to
+the `API_UPSTREAM` origin. The entrypoint substitutes that variable at startup.
+The build can use a separate asset prefix and add connection hints for its
+origin. Node precompresses JavaScript, CSS and HTML of at least 1 KiB when the
+result is smaller. Nginx serves Brotli when the client accepts it and a sidecar
+exists, otherwise it can serve gzip or the original file. Static responses that
+negotiate compression vary on `Accept-Encoding`. The SPA fallback serves
+`index.html` on deep routes, and `/healthz` checks the web server.
+The combined Compose configuration
 belongs to the Wallpaper API repository; this repo owns the reusable image,
 its configuration and the dual-architecture container checks.
 
