@@ -121,6 +121,7 @@ describe("translated presentation", () => {
       title: "",
       imageUrl: "https://example.com/image.jpg",
       downloadUrl: null,
+      thumbHash: null,
       copyright: "© Original",
       copyrightLink: null,
     };

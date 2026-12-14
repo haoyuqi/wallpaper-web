@@ -16,6 +16,7 @@ function buildRecord(index: number, sourceDate: string) {
     copyrightLink: `https://images.example.test/credit/${index + 1}`,
     imageUrl: `https://images.example.test/photos/${index + 1}.png`,
     downloadUrl: index === 1 ? null : `https://images.example.test/downloads/${index + 1}.png`,
+    thumbHash: index % 2 === 0 ? "1QcSHQRnh493V4dIh4eXh1h4kJUI" : null,
   };
 }
 

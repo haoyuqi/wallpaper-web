@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useLocalization } from "../i18n";
-import { computed, nextTick, shallowRef, ref, watch } from "vue";
+import { computed, nextTick, onUnmounted, shallowRef, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { isCalendarDate } from "../services/dates";
 import type { Wallpaper } from "../services/wallpapers";
@@ -27,7 +27,31 @@ const heroWait = useRetryAfter(computed(() => heroError.value?.retryAt ?? null))
 const selected = shallowRef<Wallpaper | null>(null);
 const trigger = shallowRef<HTMLElement | null>(null);
 const inputError = ref(false),
-  announcedCount = ref<number | null>(null);
+  announcedCount = ref<number | null>(null),
+  heroReady = ref(false);
+let heroTimer: ReturnType<typeof setTimeout> | undefined;
+function releaseCards() {
+  clearTimeout(heroTimer);
+  heroReady.value = true;
+}
+watch(
+  [heroLoading, heroError, () => hero.value.length],
+  ([isLoading, hasError, count]) => {
+    clearTimeout(heroTimer);
+    if (hasError || (!isLoading && count === 0)) {
+      heroReady.value = true;
+      return;
+    }
+    if (!heroReady.value && !isLoading) {
+      heroTimer = setTimeout(releaseCards, 1000);
+    }
+  },
+  { immediate: true },
+);
+onUnmounted(() => {
+  clearTimeout(heroTimer);
+});
+const cardsDeferred = computed(() => !heroReady.value);
 watch(date, () => {
   announcedCount.value = null;
 });
@@ -103,7 +127,13 @@ async function more(event: MouseEvent) {
           </button>
         </div>
       </div>
-      <CoverCarousel v-else :items="hero" :modal-open="!!selected" @open="open" />
+      <CoverCarousel
+        v-else
+        :items="hero"
+        :modal-open="!!selected"
+        @open="open"
+        @settled="releaseCards"
+      />
       <div class="archive-layout">
         <section id="collection" class="collection" aria-labelledby="collection-title">
           <div class="collection-toolbar">
@@ -143,6 +173,7 @@ async function more(event: MouseEvent) {
               v-for="wallpaper in visible"
               :key="wallpaper.id"
               :wallpaper="wallpaper"
+              :deferred="cardsDeferred"
               @open="open"
             />
           </div>

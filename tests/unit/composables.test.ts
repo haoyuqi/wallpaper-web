@@ -13,6 +13,7 @@ function makeWallpaper(id: string, date = "2026-10-18"): Wallpaper {
     title: `Title ${id}`,
     imageUrl: `https://example.com/${id}.jpg`,
     downloadUrl: `https://example.com/${id}-dl.jpg`,
+    thumbHash: null,
     copyright: null,
     copyrightLink: null,
   };

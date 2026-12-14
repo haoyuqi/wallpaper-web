@@ -3,14 +3,21 @@ import { useLocalization } from "../i18n";
 import { toRef } from "vue";
 import type { Wallpaper } from "../services/wallpapers";
 import { useCarousel } from "../composables/useCarousel";
+import { preloadImage } from "../services/preload";
 import WallpaperImage from "./WallpaperImage.vue";
 const { t, formatDate, wallpaperTitle } = useLocalization();
 const props = defineProps<{ items: Wallpaper[]; modalOpen: boolean }>();
-const emit = defineEmits<{ open: [wallpaper: Wallpaper, event: MouseEvent] }>();
+const emit = defineEmits<{ open: [wallpaper: Wallpaper, event: MouseEvent]; settled: [] }>();
 const { index, current, playing, pause, step, toggle } = useCarousel(
   toRef(props, "items"),
   toRef(props, "modalOpen"),
 );
+function onSettled() {
+  emit("settled");
+  if (props.items.length > 1) {
+    preloadImage(props.items[(index.value + 1) % props.items.length]!.imageUrl);
+  }
+}
 function focusOut(event: FocusEvent) {
   if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
     pause("focus", false);
@@ -33,7 +40,13 @@ function focusOut(event: FocusEvent) {
       :aria-label="t('image.viewTitle', { title: wallpaperTitle(current) })"
       @click="emit('open', current, $event)"
     >
-      <WallpaperImage :src="current.imageUrl" :alt="wallpaperTitle(current)" kind="hero" />
+      <WallpaperImage
+        :src="current.imageUrl"
+        :alt="wallpaperTitle(current)"
+        :thumb-hash="current.thumbHash"
+        kind="hero"
+        @settled="onSettled"
+      />
       <span class="hero-open-label">{{ t("image.view") }} <span aria-hidden="true">↗</span></span>
     </button>
     <div class="hero-caption">

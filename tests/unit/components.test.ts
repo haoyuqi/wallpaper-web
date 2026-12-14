@@ -16,6 +16,7 @@ const sampleWallpaper: Wallpaper = {
   title: "<b>Mountain Peak</b>",
   imageUrl: "https://example.com/peak.jpg",
   downloadUrl: null,
+  thumbHash: null,
   copyright: "© Photographer",
   copyrightLink: "https://example.com/copyright",
 };
@@ -54,6 +55,38 @@ describe("WallpaperImage states and cached image handling", () => {
     expect(wrapper.find(".photo-feedback").exists()).toBe(false);
     wrapper.unmount();
   });
+
+  it("renders ThumbHash placeholder, defers image src until released, and emits settled on error", async () => {
+    const wrapper = mount(WallpaperImage, {
+      props: {
+        src: "https://example.com/deferred.jpg",
+        alt: "Deferred",
+        kind: "card",
+        thumbHash: "1QcSHQRnh493V4dIh4eXh1h4kJUI",
+        deferred: true,
+      },
+    });
+    expect(wrapper.find(".photo-placeholder").attributes("src")).toMatch(
+      /^data:image\/png;base64,/,
+    );
+    expect(wrapper.find(".photo-feedback").exists()).toBe(false);
+    expect(wrapper.get("img:not(.photo-placeholder)").attributes("src")).toBeUndefined();
+
+    await wrapper.setProps({ deferred: false });
+    await flushPromises();
+    expect(wrapper.get("img:not(.photo-placeholder)").attributes("src")).toBe(
+      "https://example.com/deferred.jpg",
+    );
+    await wrapper.setProps({ deferred: true });
+    await wrapper.setProps({ deferred: false });
+    await flushPromises();
+
+    await wrapper.get("img:not(.photo-placeholder)").trigger("error");
+    expect(wrapper.emitted("settled")).toHaveLength(1);
+    expect(wrapper.find(".photo-placeholder").exists()).toBe(false);
+    expect(wrapper.find(".photo-feedback").text()).toContain("预览暂不可用");
+    wrapper.unmount();
+  });
 });
 
 describe("CoverCarousel controls and focus/hover events", () => {
@@ -90,6 +123,23 @@ describe("CoverCarousel controls and focus/hover events", () => {
 
     await wrapper.get(".hero-image-button").trigger("click");
     expect(wrapper.emitted("open")?.[0]?.[0]).toEqual(sampleWallpaper);
+
+    const preloaded: string[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        decoding = "";
+        set src(value: string) {
+          preloaded.push(value);
+        }
+      },
+    );
+    await wrapper.get(".hero-image-button img").trigger("load");
+    expect(wrapper.emitted("settled")).toHaveLength(1);
+    expect(preloaded).toEqual([items[1]!.imageUrl]);
+    await wrapper.setProps({ items: [sampleWallpaper] });
+    await wrapper.get(".hero-image-button img").trigger("load");
+    expect(preloaded).toHaveLength(1);
     wrapper.unmount();
   });
 });
@@ -424,6 +474,7 @@ describe("ArchivePage, App and router integration", () => {
     const { wrapper, router } = await mountArchive("/unknown-route");
     expect(router.currentRoute.value.path).toBe("/");
     expect(wrapper.findAll(".wallpaper-card")).toHaveLength(6);
+    await wrapper.get(".hero-image-button img").trigger("load");
 
     await wrapper.get(".collection-end button").trigger("click", { detail: 0 });
     await flushPromises();

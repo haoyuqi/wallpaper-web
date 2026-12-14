@@ -1,16 +1,33 @@
 <script setup lang="ts">
 import { useLocalization } from "../i18n";
-import { nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { thumbHashToDataUrl } from "../services/thumbhash";
 const { t } = useLocalization();
 const props = withDefaults(
-  defineProps<{ src: string; alt: string; kind?: "hero" | "card" | "viewer" }>(),
-  { kind: "card" },
+  defineProps<{
+    src: string;
+    alt: string;
+    kind?: "hero" | "card" | "viewer";
+    thumbHash?: string | null;
+    deferred?: boolean;
+  }>(),
+  { kind: "card", thumbHash: null, deferred: false },
 );
+const emit = defineEmits<{ settled: [] }>();
 const image = ref<HTMLImageElement>();
 const state = ref<"loading" | "loaded" | "error">("loading");
 const attempt = ref(0);
+const placeholder = computed(() => (props.thumbHash ? thumbHashToDataUrl(props.thumbHash) : null));
+function markLoaded() {
+  state.value = "loaded";
+  emit("settled");
+}
+function markError() {
+  state.value = "error";
+  emit("settled");
+}
 function cached() {
-  if (image.value?.complete && image.value.naturalWidth > 0) state.value = "loaded";
+  if (!props.deferred && image.value?.complete && image.value.naturalWidth > 0) markLoaded();
 }
 function retry() {
   state.value = "loading";
@@ -24,14 +41,31 @@ watch(
     cached();
   },
 );
+watch(
+  () => props.deferred,
+  async (deferred) => {
+    if (!deferred) {
+      await nextTick();
+      cached();
+    }
+  },
+);
 onMounted(cached);
 </script>
 <template>
   <div class="photo" :class="`photo-${kind}`" :aria-busy="state === 'loading'">
     <img
+      v-if="placeholder && state !== 'error'"
+      class="photo-placeholder"
+      :class="{ hidden: state === 'loaded' }"
+      :src="placeholder"
+      alt=""
+      aria-hidden="true"
+    />
+    <img
       ref="image"
       :key="attempt"
-      :src="src"
+      :src="deferred ? undefined : src"
       :alt="alt"
       :loading="kind === 'card' ? 'lazy' : 'eager'"
       :fetchpriority="kind === 'hero' ? 'high' : 'auto'"
@@ -39,11 +73,11 @@ onMounted(cached);
       width="1920"
       height="1080"
       :class="{ unloaded: state !== 'loaded' }"
-      @load="state = 'loaded'"
-      @error="state = 'error'"
+      @load="markLoaded"
+      @error="markError"
     />
     <div
-      v-if="state !== 'loaded'"
+      v-if="state === 'error' || (state === 'loading' && (!placeholder || kind === 'viewer'))"
       class="photo-feedback"
       :role="kind === 'viewer' ? 'status' : undefined"
     >
