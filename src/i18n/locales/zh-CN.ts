@@ -15,6 +15,7 @@ export default {
   archive: {
     title: "全部壁纸",
     date: "归档日期",
+    datePlaceholder: "选择日期",
     clear: "清除筛选 ×",
     hint: "支持按日期查找已归档壁纸",
     invalidDate: "请选择有效日期。",

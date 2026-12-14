@@ -31,6 +31,8 @@ const inputError = ref(false),
 watch(date, () => {
   announcedCount.value = null;
 });
+const validDate = computed(() => (date.value && isCalendarDate(date.value) ? date.value : ""));
+const dateEmpty = computed(() => !validDate.value && !inputError.value);
 const fieldError = computed(() => inputError.value || error.value?.kind === "validation");
 const rangeLabel = computed(() =>
   "date" in loadedQuery.value
@@ -112,14 +114,17 @@ async function more(event: MouseEvent) {
             <form class="filters" @submit.prevent>
               <div class="filter-start">
                 <label class="filter-label" for="date-filter">{{ t("archive.date") }}</label
-                ><span class="date-field"
+                ><span class="date-field" :class="{ 'is-empty': dateEmpty }"
                   ><input
                     id="date-filter"
                     type="date"
-                    :value="date && isCalendarDate(date) ? date : ''"
+                    :value="validDate"
                     :aria-invalid="fieldError"
                     :aria-describedby="fieldError ? 'date-error' : 'date-hint'"
-                    @change="changeDate" /></span
+                    @change="changeDate"
+                  /><span v-if="dateEmpty" class="date-placeholder" aria-hidden="true">{{
+                    t("archive.datePlaceholder")
+                  }}</span></span
                 ><button v-if="date" type="button" class="reset-filter" @click="clear">
                   {{ t("archive.clear") }}
                 </button>

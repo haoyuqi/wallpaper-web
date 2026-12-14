@@ -118,8 +118,8 @@ jobs:
           npm install --global "$npm_spec" --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Install Chromium and system dependencies
-        run: npx --no-install playwright install --with-deps chromium
+      - name: Install Chromium, WebKit and system dependencies
+        run: npx --no-install playwright install --with-deps chromium webkit
       - name: Build and test the production preview
         run: npm run test:e2e
       - name: Upload Playwright report and failure attachments

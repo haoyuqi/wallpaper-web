@@ -122,7 +122,7 @@ and response validation live in `src/services/wallpapers.ts`. Development and
 verification guidance belongs in README.md; coding rules in code-standards.md.
 
 Automated verification combines unit/component tests (`tests/unit/`, run via `vp test`)
-and Playwright Chromium end-to-end tests (`tests/e2e/`, run against the built preview
+and Playwright Chromium and WebKit end-to-end tests (`tests/e2e/`, run against the built preview
 server with mocked network routes).
 
 GitHub Actions runs these checks and the dependency audit through
@@ -181,7 +181,7 @@ wallpaper-web/
 │   └── styles/               # Shared tokens and responsive styles
 ├── tests/
 │   ├── unit/                 # Service, composable and component unit tests
-│   └── e2e/                  # Playwright Chromium end-to-end tests and .results/
+│   └── e2e/                  # Playwright Chromium/WebKit end-to-end tests and .results/
 ├── public/fonts/             # Font chunks, coverage and OFL license
 ├── scripts/build-fonts.py    # Font generation
 ├── .env.example              # Public configuration template

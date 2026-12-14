@@ -49,28 +49,28 @@ The release workflow takes all three `ASSET_*` settings from public Actions vari
 
 ## Scripts
 
-| Command                 | Purpose                                                                 |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`           | Start the Vite development server.                                      |
-| `npm run build`         | Type-check with `vue-tsc` and build the static bundle into `dist/`.     |
-| `npm run preview`       | Serve the built bundle locally.                                         |
-| `npm test`              | Run unit/component and end-to-end tests.                                |
-| `npm run test:unit`     | Run unit and component tests.                                           |
-| `npm run test:coverage` | Run unit tests with coverage and enforce the thresholds.                |
-| `npm run test:e2e`      | Build and run the Playwright Chromium suite against the preview server. |
-| `npm run check`         | Check formatting and lint, then type-check.                             |
-| `npm run typecheck`     | Run `vue-tsc` only.                                                     |
-| `npm run format`        | Format the repository.                                                  |
+| Command                 | Purpose                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`           | Start the Vite development server.                                                 |
+| `npm run build`         | Type-check with `vue-tsc` and build the static bundle into `dist/`.                |
+| `npm run preview`       | Serve the built bundle locally.                                                    |
+| `npm test`              | Run unit/component and end-to-end tests.                                           |
+| `npm run test:unit`     | Run unit and component tests.                                                      |
+| `npm run test:coverage` | Run unit tests with coverage and enforce the thresholds.                           |
+| `npm run test:e2e`      | Build and run the Playwright Chromium and WebKit suite against the preview server. |
+| `npm run check`         | Check formatting and lint, then type-check.                                        |
+| `npm run typecheck`     | Run `vue-tsc` only.                                                                |
+| `npm run format`        | Format the repository.                                                             |
 
-Install the browser binary once in a fresh environment before the end-to-end suite:
+Install the browser binaries once in a fresh environment before the end-to-end suite:
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium webkit
 ```
 
 ## Testing and quality gates
 
-Unit and component tests run in `happy-dom` through `vp test`; Playwright drives headless Chromium against the production preview build with the API and image requests mocked, so no backend or live external service is required.
+Unit and component tests run in `happy-dom` through `vp test`; Playwright drives headless Chromium and WebKit against the production preview build with the API and image requests mocked, so no backend or live external service is required.
 
 Coverage covers every `src/**/*.{ts,vue}` module and must stay at 100% for statements, branches, functions and lines. CI checks formatting, lint and types, builds the bundle, runs an OSV-Scanner dependency audit that fails on any advisory not exempted in `osv-scanner.toml`, and builds and smoke-tests the container on amd64 and arm64.
 
