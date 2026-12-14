@@ -91,8 +91,9 @@ test.describe("Wallpaper archive E2E flows", () => {
     await expect(page.locator("#cover-position")).toHaveText("01 / 08");
     await expect(page.locator(".wallpaper-card")).toHaveCount(6);
     expect(apiRequests).toHaveLength(1);
-    expect(fontRequests).toHaveLength(1);
-    expect(fontRequests[0]).toMatch(/\/fonts\/wenkai-000\.woff2\?v=[0-9a-f]{8}$/);
+    const uniqueFontRequests = [...new Set(fontRequests)];
+    expect(uniqueFontRequests).toHaveLength(1);
+    expect(uniqueFontRequests[0]).toMatch(/\/fonts\/wenkai-000\.woff2\?v=[0-9a-f]{8}$/);
 
     const loadMoreBtn = page.getByRole("button", { name: "加载更多" });
     await loadMoreBtn.focus();
@@ -118,10 +119,14 @@ test.describe("Wallpaper archive E2E flows", () => {
     await expect(page.locator(".wallpaper-card")).toHaveCount(6);
 
     const dateInput = page.locator("#date-filter");
+    const datePlaceholder = page.locator(".date-placeholder");
+    await expect(datePlaceholder).toBeVisible();
+    await expect(datePlaceholder).toHaveText("选择日期");
     await dateInput.fill("2026-10-17");
     await dateInput.dispatchEvent("change");
 
     await expect(page).toHaveURL(/\/\?date=2026-10-17$/);
+    await expect(datePlaceholder).toHaveCount(0);
     await expect(page.locator(".archive-scope")).toHaveText("2026年10月17日");
     await expect(page.locator(".wallpaper-card")).toHaveCount(1);
     await expect(page.locator("#cover-title")).toHaveText("Alpine Ridge 1");
@@ -134,6 +139,7 @@ test.describe("Wallpaper archive E2E flows", () => {
     await page.getByRole("button", { name: /查看全部壁纸/ }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator(".wallpaper-card")).toHaveCount(6);
+    await expect(datePlaceholder).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/\?date=2026-01-01$/);

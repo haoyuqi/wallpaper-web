@@ -49,28 +49,28 @@ npm run dev
 
 ## 命令
 
-| 命令                    | 用途                                                    |
-| ----------------------- | ------------------------------------------------------- |
-| `npm run dev`           | 启动 Vite 开发服务器。                                  |
-| `npm run build`         | 先用 `vue-tsc` 做类型检查，再把静态产物构建到 `dist/`。 |
-| `npm run preview`       | 在本地预览构建产物。                                    |
-| `npm test`              | 运行单元/组件测试与端到端测试。                         |
-| `npm run test:unit`     | 只运行单元与组件测试。                                  |
-| `npm run test:coverage` | 运行单元测试并采集覆盖率、校验阈值。                    |
-| `npm run test:e2e`      | 构建后针对预览服务器运行 Playwright Chromium 套件。     |
-| `npm run check`         | 检查格式与静态规则，再做类型检查。                      |
-| `npm run typecheck`     | 只运行 `vue-tsc`。                                      |
-| `npm run format`        | 格式化仓库。                                            |
+| 命令                    | 用途                                                          |
+| ----------------------- | ------------------------------------------------------------- |
+| `npm run dev`           | 启动 Vite 开发服务器。                                        |
+| `npm run build`         | 先用 `vue-tsc` 做类型检查，再把静态产物构建到 `dist/`。       |
+| `npm run preview`       | 在本地预览构建产物。                                          |
+| `npm test`              | 运行单元/组件测试与端到端测试。                               |
+| `npm run test:unit`     | 只运行单元与组件测试。                                        |
+| `npm run test:coverage` | 运行单元测试并采集覆盖率、校验阈值。                          |
+| `npm run test:e2e`      | 构建后针对预览服务器运行 Playwright Chromium 与 WebKit 套件。 |
+| `npm run check`         | 检查格式与静态规则，再做类型检查。                            |
+| `npm run typecheck`     | 只运行 `vue-tsc`。                                            |
+| `npm run format`        | 格式化仓库。                                                  |
 
 在全新环境中首次运行端到端测试前，先安装一次浏览器：
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium webkit
 ```
 
 ## 测试与质量门禁
 
-单元与组件测试通过 `vp test` 在 `happy-dom` 中运行；Playwright 驱动无头 Chromium 针对生产预览构建运行，API 与图片请求均已 mock，因此不需要后端或真实外部服务。
+单元与组件测试通过 `vp test` 在 `happy-dom` 中运行；Playwright 驱动无头 Chromium 与 WebKit 针对生产预览构建运行，API 与图片请求均已 mock，因此不需要后端或真实外部服务。
 
 覆盖率统计覆盖每个 `src/**/*.{ts,vue}` 模块，statements、branches、functions、lines 必须全部保持 100%。CI 检查格式、静态规则与类型，构建产物，使用 OSV-Scanner 审计依赖（任何未被 `osv-scanner.toml` 豁免的公告都会导致失败），并在 amd64 和 arm64 上构建、验证容器。
 

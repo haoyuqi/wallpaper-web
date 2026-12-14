@@ -14,6 +14,7 @@ export default {
   archive: {
     title: "All wallpapers",
     date: "Archive date",
+    datePlaceholder: "Select date",
     clear: "Clear filter ×",
     hint: "Find archived wallpapers by date",
     invalidDate: "Choose a valid date.",

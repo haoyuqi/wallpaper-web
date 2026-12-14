@@ -442,6 +442,8 @@ describe("ArchivePage, App and router integration", () => {
     expect(wrapper.find("dialog.wallpaper-viewer").exists()).toBe(false);
 
     const input = wrapper.get('input[type="date"]');
+    expect(wrapper.get(".date-field").classes()).toContain("is-empty");
+    expect(wrapper.get(".date-placeholder").text()).toBe("选择日期");
     await wrapper.get("form.filters").trigger("submit");
     const inputEl = input.element as HTMLInputElement;
     Object.defineProperty(inputEl, "validity", {
@@ -450,6 +452,7 @@ describe("ArchivePage, App and router integration", () => {
     });
     await input.trigger("change");
     expect(wrapper.get("#date-error").text()).toBe("请选择有效日期。");
+    expect(wrapper.find(".date-placeholder").exists()).toBe(false);
     Object.defineProperty(inputEl, "validity", {
       value: { badInput: false },
       configurable: true,
@@ -458,10 +461,14 @@ describe("ArchivePage, App and router integration", () => {
     await input.setValue("2026-10-18");
     await flushPromises();
     expect(router.currentRoute.value.query.date).toBe("2026-10-18");
+    expect(wrapper.get(".date-field").classes()).not.toContain("is-empty");
+    expect(wrapper.find(".date-placeholder").exists()).toBe(false);
 
     await input.setValue("");
     await flushPromises();
     expect(router.currentRoute.value.query.date).toBeUndefined();
+    expect(wrapper.get(".date-field").classes()).toContain("is-empty");
+    expect(wrapper.get(".date-placeholder").text()).toBe("选择日期");
 
     const appDiv = document.createElement("div");
     appDiv.id = "app";
