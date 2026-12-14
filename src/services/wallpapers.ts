@@ -6,6 +6,7 @@ export interface Wallpaper {
   title: string;
   imageUrl: string;
   downloadUrl: string | null;
+  thumbHash: string | null;
   copyright: string | null;
   copyrightLink: string | null;
 }
@@ -34,6 +35,11 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 function nullableText(value: unknown): value is string | null {
   return value === null || typeof value === "string";
+}
+function nullableThumbHash(value: unknown): value is string | null | undefined {
+  return (
+    value === undefined || value === null || (typeof value === "string" && value.length <= 128)
+  );
 }
 export function normalizeResponse(value: unknown, query: WallpaperQuery): Wallpaper[] {
   const invalid = () => new ApiError("response");
@@ -67,6 +73,7 @@ export function normalizeResponse(value: unknown, query: WallpaperQuery): Wallpa
       !nullableText(row.title) ||
       !nullableText(row.copyright) ||
       !(row.downloadUrl === null || httpsUrl(row.downloadUrl)) ||
+      !nullableThumbHash(row.thumbHash) ||
       !(row.copyrightLink === null || httpsUrl(row.copyrightLink))
     )
       throw invalid();
@@ -83,6 +90,7 @@ export function normalizeResponse(value: unknown, query: WallpaperQuery): Wallpa
         title: row.title?.trim() || "",
         imageUrl: row.imageUrl,
         downloadUrl: row.downloadUrl,
+        thumbHash: typeof row.thumbHash === "string" ? row.thumbHash.trim() || null : null,
         copyright: row.copyright?.trim() || null,
         copyrightLink: row.copyrightLink,
       });

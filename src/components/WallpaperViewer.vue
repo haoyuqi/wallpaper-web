@@ -133,7 +133,12 @@ onUnmounted(() => {
     </div>
     <div class="detail-body">
       <div class="detail-stage">
-        <WallpaperImage :src="wallpaper.imageUrl" :alt="wallpaperTitle(wallpaper)" kind="viewer" />
+        <WallpaperImage
+          :src="wallpaper.imageUrl"
+          :alt="wallpaperTitle(wallpaper)"
+          :thumb-hash="wallpaper.thumbHash"
+          kind="viewer"
+        />
       </div>
       <div class="detail-info">
         <div>

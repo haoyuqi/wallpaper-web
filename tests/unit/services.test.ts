@@ -123,6 +123,7 @@ describe("HTTPS URL validation and response normalization", () => {
         copyrightLink: "https://www.bing.com/search?q=autumn+valley",
         imageUrl: "https://www.bing.com/th?id=OHR.AutumnValley_1920x1080.jpg",
         downloadUrl: "https://www.bing.com/th?id=OHR.AutumnValley_UHD.jpg",
+        thumbHash: null,
       },
       {
         id: "bing-2026-10-17",
@@ -132,16 +133,31 @@ describe("HTTPS URL validation and response normalization", () => {
         copyrightLink: null,
         imageUrl: "https://www.bing.com/th?id=OHR.AutumnValley_1920x1080.jpg",
         downloadUrl: null,
+        thumbHash: null,
       },
     ]);
   });
 
   it("preserves literal HTML characters in metadata without interpretation", () => {
     const normalized = normalizeResponse(
-      buildEnvelope([{ ...sampleRecord, title: "<img src=x onerror=alert(1)>" }]),
+      buildEnvelope([
+        {
+          ...sampleRecord,
+          title: "<img src=x onerror=alert(1)>",
+          thumbHash: " 1QcSHQRnh493V4dIh4eXh1h4kJUI ",
+        },
+      ]),
       dateQuery,
     );
     expect(normalized[0]?.title).toBe("<img src=x onerror=alert(1)>");
+    expect(normalized[0]?.thumbHash).toBe("1QcSHQRnh493V4dIh4eXh1h4kJUI");
+    expect(
+      normalizeResponse(buildEnvelope([{ ...sampleRecord, thumbHash: "   " }]), dateQuery)[0]
+        ?.thumbHash,
+    ).toBeNull();
+    expect(() =>
+      normalizeResponse(buildEnvelope([{ ...sampleRecord, thumbHash: 123 }]), dateQuery),
+    ).toThrow(ApiError);
   });
 
   it.each([
