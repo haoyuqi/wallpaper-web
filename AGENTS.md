@@ -42,7 +42,7 @@ A successful build is not evidence of successful browser verification.
 ## CI gates
 
 `.github/workflows/ci.yml` is the source of truth for triggers, jobs and report
-paths. Three rules are not visible in the source:
+paths. Two rules are not visible in the source:
 
 - `CI result` is the only required branch-protection check. Any failed, cancelled
   or skipped job fails it, so a re-run must be green before merging.
@@ -51,9 +51,6 @@ paths. Three rules are not visible in the source:
   needs a `reason` and an `effectiveUntil` review date. Never run
   `npm audit fix --force`; resolve an advisory by upgrading the package or by a
   reviewed `overrides` entry.
-- Dependabot auto-merge applies only to a non-draft pull request from this
-  repository targeting `main` with an npm patch update that changes only
-  `package.json` and `package-lock.json`. Everything else needs manual review.
 
 ## Git workflow
 
