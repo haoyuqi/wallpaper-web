@@ -52,7 +52,9 @@ state. This intentionally avoids duplicate empty panels.
 `WallpaperViewer` receives one immutable selected metadata object and the trigger
 node. It does not receive a collection/index, mutate the router or implement
 next/previous/swipe. Native modal dialog plus explicit focus cycling prevents
-background interaction. Unmount cancels downloads, restores body styles, scroll
+background interaction. On narrow, short landscape or coarse-pointer screens,
+the original action expands the existing image within the dialog. The toolbar
+retains a direct link and closing returns to details. Unmount cancels downloads, restores body styles, scroll
 and trigger focus (or the gallery heading if the trigger disappeared).
 
 ## Network and security boundaries
