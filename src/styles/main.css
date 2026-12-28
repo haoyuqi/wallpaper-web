@@ -577,6 +577,24 @@ footer a {
   font-size: 26px;
   color: var(--color-text);
 }
+.viewing-original .detail-top {
+  position: absolute;
+  inset: env(safe-area-inset-top) 0 auto;
+  z-index: 1;
+  border: none;
+  color: var(--color-on-stage);
+}
+.viewing-original .detail-top :is(a, button) {
+  background: rgb(0 0 0 / 60%);
+  color: inherit;
+  border-radius: var(--radius-pill);
+}
+.viewing-original .detail-top a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 16px;
+}
 .detail-body {
   flex: 1;
   min-height: 0;

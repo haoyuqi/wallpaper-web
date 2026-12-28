@@ -266,6 +266,17 @@ test.describe("Wallpaper archive E2E flows", () => {
     await checkViewport(1440, 900, 3);
     await checkViewport(768, 1024, 2);
     await checkViewport(390, 844, 1);
+    await page.locator(".hero-image-button").click();
+    const original = page.locator(".detail-actions a");
+    await original.click();
+    const image = page.locator(".detail-stage img[alt]:not(.photo-placeholder)");
+    await expect(image).toHaveCSS("object-fit", "contain");
+    await expect(image).toHaveCSS("object-position", "50% 50%");
+    await expect.poll(() => image.boundingBox()).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+    await page.keyboard.press("Escape");
+    await expect(original).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(original).toBeHidden();
 
     await page.setViewportSize({ width: 844, height: 390 });
     await page.locator(".hero-image-button").click();
