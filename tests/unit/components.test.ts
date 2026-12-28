@@ -145,6 +145,33 @@ describe("CoverCarousel controls and focus/hover events", () => {
 });
 
 describe("WallpaperViewer modal behavior", () => {
+  it("expands the original on mobile and preserves native link actions", async () => {
+    let mobile = false;
+    vi.stubGlobal("matchMedia", () => ({ matches: mobile }));
+    const wrapper = mount(WallpaperViewer, {
+      props: { wallpaper: sampleWallpaper, trigger: null },
+      attachTo: document.body,
+    });
+    const link = wrapper.get(".detail-actions a");
+    const click = (options: MouseEventInit = {}) =>
+      link.element.dispatchEvent(new MouseEvent("click", { cancelable: true, ...options }));
+    expect(click()).toBe(true);
+    mobile = true;
+    expect(click({ ctrlKey: true })).toBe(true);
+    expect(click({ metaKey: true })).toBe(true);
+    expect(click({ shiftKey: true })).toBe(true);
+    expect(click({ altKey: true })).toBe(true);
+    expect(click()).toBe(false);
+    await flushPromises();
+    expect(wrapper.get(".detail-top a").attributes("href")).toBe(sampleWallpaper.imageUrl);
+    expect(document.activeElement).toBe(wrapper.get(".detail-top button").element);
+    await wrapper.get(".detail-top button").trigger("click");
+    await flushPromises();
+    expect(document.activeElement).toBe(wrapper.get(".detail-actions a").element);
+    expect(wrapper.emitted("close")).toBeUndefined();
+    wrapper.unmount();
+  });
+
   it("renders literal text, disables missing download, traps Tab focus and restores scroll/focus", async () => {
     vi.spyOn(window, "scrollX", "get").mockReturnValue(0);
     vi.spyOn(window, "scrollY", "get").mockReturnValue(240);
