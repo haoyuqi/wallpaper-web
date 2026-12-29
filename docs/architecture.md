@@ -132,6 +132,10 @@ GitHub Actions runs these checks and the dependency audit through
 `package-lock.json` and reads its deferrals from `osv-scanner.toml`; the workflow
 file owns triggers, job definitions and report paths, `vite.config.ts` owns the
 coverage thresholds and `playwright.config.ts` owns the E2E artifact directory.
+The separate [daily-full-test.yml](../.github/workflows/daily-full-test.yml)
+schedule invokes the reusable CI workflow, preserving the `CI result` gate and
+the manual, push and pull request triggers on `ci.yml`. The coverage badge's
+`workflow_run` listener handles both `CI` and `Daily full test` runs.
 
 - Tagging a commit reachable from `main` with a canonical `vX.Y.Z` tag runs
   [.github/workflows/release.yml](../.github/workflows/release.yml): it validates
