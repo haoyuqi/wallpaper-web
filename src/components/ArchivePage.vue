@@ -106,8 +106,7 @@ async function more(event: MouseEvent) {
   <div class="site-shell">
     <header class="site-header">
       <a class="wordmark" href="#"
-        ><span>{{ t("app.brand") }}</span
-        ><span class="wordmark-line"></span
+        ><span>{{ t("app.brand") }}</span><span class="wordmark-line"></span
         ><span class="wordmark-note">{{ t("app.subtitle") }}</span></a
       >
       <LanguageSelect />
