@@ -55,7 +55,7 @@ paths. Two rules are not visible in the source:
 ## Git workflow
 
 - Use `main` as the default base and pull request target unless the user specifies otherwise. Make changes on a topic branch and merge through a pull request.
-- Branch names use `<type>/<issue-number>-<kebab-case-description>`, with lowercase English descriptions. Use the related issue number. Supported types are `feat`, `fix`, `docs`, `chore`, `refactor`, `perf`, `style` and `test`. Examples: `feat/2-wallpaper-frontend`, `fix/12-download-retry`. If no issue is associated, use `<type>/<kebab-case-description>` without inventing an issue number.
+- Branch names use `<type>/<kebab-case-description>`, with lowercase English descriptions. Supported types are `feat`, `fix`, `docs`, `chore`, `refactor`, `perf`, `style` and `test`. Examples: `feat/wallpaper-frontend`, `fix/download-retry`.
 - Commit messages and pull request titles use `type(scope): summary`. Supported types are `feat`, `fix`, `docs`, `chore`, `refactor`, `perf`, `style` and `test`. The scope is optional; use the affected area when useful, such as `archive`, `viewer`, `fonts` or `deps`.
 - Write the summary in English using the imperative mood, start with a lowercase letter and omit the trailing period. Keep the full subject within 72 characters. Example: `feat(archive): add wallpaper browsing and date filtering`.
 - Keep commits focused. Use the body to explain non-obvious rationale, link related issues and record verification results for substantial changes.
